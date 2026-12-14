@@ -92,4 +92,3 @@ Cody_The_Pet/
 │   └── telemetry.py          # Windows host script (CPU temp + user idle time)
 └── README.md
 ```
-   py -m pip install pyserial wmi
