@@ -2,7 +2,7 @@
 
 **Cody the Pet** is an interactive mecha-cat desktop monitor built with an **ESP32-C3 SuperMini** and a **1.8" SPI TFT display (128×160)**. Cody reacts in real time to your PC's CPU temperature and keyboard/mouse activity through a custom 2D procedural animation engine.
 
-Created for the **[Codify YouTube channel](https://github.com/The-Codify-Channel)**.
+Created for the **[Codify YouTube channel](youtube.com/@Cod1fy)**.
 
 ---
 
