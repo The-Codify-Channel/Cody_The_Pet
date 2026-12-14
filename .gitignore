@@ -1,0 +1,9 @@
+# PlatformIO build artifacts
+.pio/
+.vscode/
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+venv/
+.env
