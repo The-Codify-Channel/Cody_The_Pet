@@ -2,8 +2,6 @@
 
 **Cody the Pet** is an interactive mecha-cat desktop monitor built with an **ESP32-C3 SuperMini** and a **1.8" SPI TFT display (128×160)**. Cody reacts in real time to your PC's CPU temperature and keyboard/mouse activity through a custom 2D procedural animation engine.
 
-Created for the **[Codify YouTube channel](https://www.youtube.com/@Cod1fy-1)**.
-
 ---
 
 ## ✨ Features & Animation States
@@ -28,7 +26,7 @@ Cody dynamically switches between 7 animated states based on live telemetry sent
 * **Microcontroller:** ESP32-C3 SuperMini
 * **Display:** 1.8" SPI TFT LCD (`128×160`, ST7735 driver)
 
-### Pinout Configuration (`include/Config.h`)
+### Pinout Configuration (`firmware/include/Config.h`)
 
 | TFT Pin | ESP32-C3 GPIO | Function |
 | :--- | :--- | :--- |
@@ -46,12 +44,52 @@ Cody dynamically switches between 7 animated states based on live telemetry sent
 ## 🚀 Getting Started
 
 ### 1. Flash the ESP32-C3 Firmware
-1. Open the firmware folder in **VS Code** with the **PlatformIO** extension installed.
+1. Open the `firmware/` folder in **VS Code** with the **PlatformIO** extension installed.
 2. Connect your ESP32-C3 SuperMini via USB.
 3. Click **PlatformIO: Upload** to compile and flash the firmware.
 
 ### 2. Run the PC Telemetry Script (Windows)
 1. Install and run **[LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor)** as **Administrator** so Windows WMI can expose live CPU package temperatures.
-2. Install the required Python dependencies:
+2. Open a terminal inside `pc-telemetry/` and install the required Python packages:
    ```bash
+   py -m pip install pyserial wmi
+   ```
+3. Run the telemetry script from an elevated terminal (or configure Windows Task Scheduler with `pythonw.exe` for silent background startup):
+   ```bash
+   py telemetry.py
+   ```
+
+The script automatically detects the ESP32-C3 COM port (`VID 0x303A`) without triggering a board reset and streams packets in the format:
+```text
+T:<cpu_temp>,I:<idle_seconds>
+```
+
+---
+
+## 📁 Project Structure
+
+```text
+Cody_The_Pet/
+├── firmware/
+│   ├── include/
+│   │   ├── Animations.h      # Animation state function declarations
+│   │   ├── CatRenderer.h     # Shared mecha-monitor chassis & HUD primitives
+│   │   ├── Config.h          # Pin definitions, RGB565 palette, and thresholds
+│   │   └── PetOS.h           # State machine & serial parser interface
+│   ├── src/
+│   │   ├── main.cpp          # Display initialization and main render loop
+│   │   ├── PetOS.cpp         # State priority logic & PWM backlight controller
+│   │   ├── CatRenderer.cpp   # Core vector/pixel rendering routines
+│   │   ├── AnimWake.cpp      # Boot & greeting animation
+│   │   ├── AnimNoData.cpp    # Disconnected / confused animation
+│   │   ├── AnimAfk.cpp       # Deep sleep animation
+│   │   ├── AnimChill.cpp     # Idle relaxed animation
+│   │   ├── AnimWarming.cpp   # Moderate load animation
+│   │   ├── AnimHeavy.cpp     # High load weightlifting animation
+│   │   └── AnimOverheat.cpp  # Critical temperature panic animation
+│   └── platformio.ini        # PlatformIO build configuration
+├── pc-telemetry/
+│   └── telemetry.py          # Windows host script (CPU temp + user idle time)
+└── README.md
+```
    py -m pip install pyserial wmi
