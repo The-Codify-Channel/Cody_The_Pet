@@ -1,6 +1,7 @@
 # 🐱 Cody the Pet — ESP32-C3 Cyber-Cat Desktop Companion
 
-**Cody the Pet** is an interactive mecha-cat desktop monitor built with an **ESP32-C3 SuperMini** and a **1.8" SPI TFT display (128×160)**. Cody reacts in real time to your PC's CPU temperature and keyboard/mouse activity through a custom 2D procedural animation engine.
+**Cody the Pet** is an interactive mecha-cat desktop monitor built with an **ESP32-C3 SuperMini**. The original Cody reacts in real time to your Windows PC's CPU temperature and keyboard/mouse activity through a custom 2D procedural animation engine on a **1.8" 128x160** SPI TFT display.
+The goal of this fork is to adapt Cody to a **2" 240×320** display, and implement a telemetry monitoring system for **Linux**-based systems (developing on **Kubuntu 26.04.1 LTS**).
 
 ---
 
@@ -24,7 +25,7 @@ Cody dynamically switches between 7 animated states based on live telemetry sent
 
 ### Components
 * **Microcontroller:** ESP32-C3 SuperMini
-* **Display:** 1.8" SPI TFT LCD (`128×160`, ST7735 driver)
+* **Display:** 2" SPI TFT LCD (`240×320`, ST7789 driver)
 
 ### Pinout Configuration (`firmware/include/Config.h`)
 
@@ -48,15 +49,15 @@ Cody dynamically switches between 7 animated states based on live telemetry sent
 2. Connect your ESP32-C3 SuperMini via USB.
 3. Click **PlatformIO: Upload** to compile and flash the firmware.
 
-### 2. Run the PC Telemetry Script (Windows)
-1. Install and run **[LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor)** as **Administrator** so Windows WMI can expose live CPU package temperatures.
-2. Open a terminal inside `pc-telemetry/` and install the required Python packages:
+### 2. Run the PC Telemetry Script (Linux)
+1. Install and run package to expose system telemetry (TBD)
+2. Install the required Python packages:
    ```bash
-   py -m pip install pyserial wmi
+   TBD
    ```
-3. Run the telemetry script from an elevated terminal (or configure Windows Task Scheduler with `pythonw.exe` for silent background startup):
+3. Configure the telemetry service to run on startup:
    ```bash
-   py telemetry.py
+   sudo systemctl enable tbd.service
    ```
 
 The script automatically detects the ESP32-C3 COM port (`VID 0x303A`) without triggering a board reset and streams packets in the format:
