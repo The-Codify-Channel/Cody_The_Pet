@@ -1,0 +1,15 @@
+
+[Unit]
+Description=Cody the Pet - Linux Telemetry
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+WorkingDirectory=@INSTALL_DIR@/pc-telemetry
+ExecStart=@INSTALL_DIR@/pc-telemetry/.venv/bin/python @INSTALL_DIR@/pc-telemetry/telemetry.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target
