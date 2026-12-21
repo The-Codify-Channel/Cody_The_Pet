@@ -1,6 +1,22 @@
 # 🐱 Cody the Pet — ESP32-C3 Cyber-Cat Desktop Companion
 
-**Cody the Pet** is an interactive mecha-cat desktop monitor built with an **ESP32-C3 SuperMini** and a **1.8" SPI TFT display (128×160)**. Cody reacts in real time to your PC's CPU temperature and keyboard/mouse activity through a custom 2D procedural animation engine.
+**Cody the Pet** is an interactive mecha-cat desktop monitor by [The Codify Channel](https://github.com/The-Codify-Channel) built with an **ESP32-C3 SuperMini**. The original Cody reacts in real time to a Windows PC's CPU temperature and keyboard/mouse activity through a custom 2D procedural animation engine on a **1.8" 128x160** SPI TFT display.
+
+This fork adapts the original project to an **ST7789** display and adds a **Linux**-based telemetry system, currently developed and tested on **Kubuntu 26.04.1 LTS (KDE Plasma Wayland)**.
+
+---
+
+## 🖥️ Linux Compatibility
+
+The Linux telemetry implementation is designed for and tested on **KDE Plasma 6.6.7 Wayland**.
+
+CPU temperature detection supports **AMD** (*k10temp*) and **Intel** (*coretemp*) hardware sensors. Availability depends on the system exposing the relevant sensor through Linux hwmon.
+
+User idle detection uses *swayidle*.
+
+Serial communication uses *PySerial*.
+
+The systemd integration uses a per-user service; it *does not* require running the telemetry application as root, but *does* require per-user installation if your system has multiple users.
 
 ---
 
@@ -24,7 +40,7 @@ Cody dynamically switches between 7 animated states based on live telemetry sent
 
 ### Components
 * **Microcontroller:** ESP32-C3 SuperMini
-* **Display:** 1.8" SPI TFT LCD (`128×160`, ST7735 driver)
+* **Display:** 2" SPI TFT LCD (`240×320`, ST7789 driver)
 
 ### Pinout Configuration (`firmware/include/Config.h`)
 
@@ -48,16 +64,63 @@ Cody dynamically switches between 7 animated states based on live telemetry sent
 2. Connect your ESP32-C3 SuperMini via USB.
 3. Click **PlatformIO: Upload** to compile and flash the firmware.
 
-### 2. Run the PC Telemetry Script (Windows)
-1. Install and run **[LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor)** as **Administrator** so Windows WMI can expose live CPU package temperatures.
-2. Open a terminal inside `pc-telemetry/` and install the required Python packages:
+### 2. Setup the telemetry
+
+#### Prerequisites:
+Required for the telemetry system to work, and serial communication.
+
+1. Install the required system packages:
    ```bash
-   py -m pip install pyserial wmi
+   sudo apt install python3 python3-venv swayidle
    ```
-3. Run the telemetry script from an elevated terminal (or configure Windows Task Scheduler with `pythonw.exe` for silent background startup):
+2. Add your user account to the dialout group to enable serial port comms:
    ```bash
-   py telemetry.py
+   sudo usermod -aG dialout "$USER"
+   # Log out and back in for the group membership to update.
    ```
+
+#### Option A: Temporary / Manual Setup
+   Use this option is you just want to test Cody or run telemetry manually.
+   The telemetry application will run in the terminal and stop when you exit it.
+   
+1. From the repo's pc-telmetry/ directory:
+   ```bash
+   # Create a Python virtual environment
+   python3 -m venv .venv
+
+   # Activate the environment
+   source .venv/bin/activate
+
+   # Install Python dependencies
+   pip install -r requirements.txt
+
+   # Start telemetry
+   python telemetry.py
+   ```
+2. The environment and dependencies only need to be installed once. On subsequent runs, just use:
+   ```bash
+   cd pc-telemetry
+   source .venv/bin/activate
+   python telemetry.py
+   ```
+
+#### Option B: Persistent Install (systemd User Service)
+   For regular use, the included installer sets up telemetry as a systemd service that starts at login.
+
+1. From the repo root, run:
+   ```bash
+   chmod +x scripts/linux_install.sh
+   ./scripts/linux_install.sh
+   ```
+2. The installer will:
+      - Create a Python virtual environment in pc-telemetry/.venv if one doesn't already exist.
+      - Install the required pyserial Python package.
+      - **Generate a systemd user service using the repository's current installation path**.
+      - Enable and start the service.
+      
+   *Note the systemd service is tied to the location of the repo directory at install. It will break if you move the directory after installation!*
+   
+   Once installed the telemetry service will start automatically on user login, and Cody will always work.
 
 The script automatically detects the ESP32-C3 COM port (`VID 0x303A`) without triggering a board reset and streams packets in the format:
 ```text
@@ -89,6 +152,14 @@ Cody_The_Pet/
 │   │   └── AnimOverheat.cpp  # Critical temperature panic animation
 │   └── platformio.ini        # PlatformIO build configuration
 ├── pc-telemetry/
-│   └── telemetry.py          # Windows host script (CPU temp + user idle time)
+│   ├── telemetry.py          # Main Linux telemetry application
+│   ├── cpu_temp.py           # CPU temperature detection (AMD / Intel)
+│   ├── idle_state.py         # Wayland idle/activity monitoring
+│   └── requirements.txt      # Python dependencies
+├── scripts/
+│   └── linux-install.sh      # Linux telemetry installer
+├── systemd/
+│   └── cody-telemetry.service.in  # systemd user service template
+├── .gitignore
 └── README.md
 ```
